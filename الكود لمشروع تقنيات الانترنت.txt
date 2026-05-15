@@ -1,0 +1,155 @@
+<?php
+// --- الجزء الخاص بمعالجة البيانات (PHP) ---
+$file_name = 'students_data.txt';
+
+// التحقق مما إذا تم إرسال النموذج باستخدام طريقة POST
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $student_id = $_POST['student_id'];
+    $year = $_POST['year'];
+    $batch = $_POST['batch'];
+
+    // تجهيز السطر المراد تخزينه
+    $data_row = "$name | $email | $student_id | $year | $batch" . PHP_EOL;
+
+    // حفظ البيانات في الملف (FILE_APPEND تضمن عدم مسح البيانات القديمة)
+    file_put_contents($file_name, $data_row, FILE_APPEND);
+    
+    // إعادة توجيه لمنع تكرار الإرسال عند تحديث الصفحة
+    header("Location: " . $_SERVER['PHP_SELF']);
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروع تسجيل الطلاب</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #0056b3;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #0056b3; }
+        
+        .full-width { grid-column: span 2; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #218838; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #0056b3;
+            color: white;
+        }
+        tr:hover { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>1. نموذج تسجيل الطالب</h2>
+    
+    <form action="" method="POST">
+        <div class="form-group">
+            <input type="text" name="name" placeholder="اسم الطالب الكامل" required>
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+            <input type="number" name="student_id" placeholder="رقم الطالب الجامعي" required>
+            <input type="text" name="year" placeholder="سنة الدراسة (مثلاً: الثالثة)" required>
+            <input type="text" name="batch" class="full-width" placeholder="اسم الدفعة" required>
+        </div>
+        <button type="submit">تسجيل الطالب</button>
+    </form>
+
+    <br><hr><br>
+
+    <h2>4. قائمة الطلاب المسجلين</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>البريد الإلكتروني</th>
+                <th>الرقم الجامعي</th>
+                <th>السنة</th>
+                <th>الدفعة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            // عرض البيانات من الملف
+            if (file_exists($file_name)) {
+                $rows = file($file_name);
+                foreach ($rows as $row) {
+                    $cols = explode(' | ', trim($row));
+                    if (count($cols) == 5) {
+                        echo "<tr>";
+                        foreach ($cols as $col) {
+                            echo "<td>" . htmlspecialchars($col) . "</td>";
+                        }
+                        echo "</tr>";
+                    }
+                }
+            } else {
+                echo "<tr><td colspan='5'>لا يوجد طلاب مسجلون حالياً.</td></tr>";
+            }
+            ?>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
